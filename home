@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini-Expoziție Virtuală: Cum privește artistul omul? – Omul de rând</title>
+    <!-- Tailwind CSS pentru design responsiv și modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display pentru titluri elegante de muzeu și Inter pentru lizibilitate -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #141210;
+            color: #f3efe6;
+        }
+        h1, h2, h3, .font-serif-art {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Animație subtilă pentru punctele interactive de pe tablouri */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.85); opacity: 0.9; }
+            70% { transform: scale(1.6); opacity: 0; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+        .hotspot-pulse::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            border: 2px solid #d97706;
+            animation: pulse-ring 2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+        }
+        /* Ramă de tablou clasică */
+        .art-frame {
+            box-shadow: 
+                0 20px 45px -10px rgba(0, 0, 0, 0.85),
+                inset 0 0 0 2px #785a32,
+                inset 0 0 15px rgba(0, 0, 0, 0.8);
+            border: 8px solid #2b2118;
+        }
+        /* Tranziții fluide între sălile expoziției */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-600 selection:text-white">
+
+    <!-- Antetul Muzeului Digital -->
+    <header class="border-b border-stone-800 bg-[#1a1714]/95 sticky top-0 z-30 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-2 text-xs uppercase tracking-widest text-amber-500 font-semibold">
+                    <span>Expoziție Digitală de Artă</span>
+                    <span>•</span>
+                    <span>Studiu de caz</span>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-bold text-stone-100 mt-0.5">
+                    Cum privește artistul omul? <span class="text-amber-500 italic font-normal">„Omul de rând”</span>
+                </h1>
+            </div>
+
+            <!-- Navigare rapidă între secțiuni -->
+            <nav class="flex flex-wrap gap-2" aria-label="Secțiuni expoziție">
+                <button onclick="switchSection('galerie')" id="nav-galerie" class="px-4 py-2 rounded-lg text-sm font-medium transition bg-amber-600 text-white shadow-md">
+                    1. Galeria Opere (5)
+                </button>
+                <button onclick="switchSection('sinteza')" id="nav-sinteza" class="px-4 py-2 rounded-lg text-sm font-medium transition bg-stone-800/80 text-stone-300 hover:bg-stone-700">
+                    2. Particularități & Valori
+                </button>
+                <button onclick="switchSection('concluzie')" id="nav-concluzie" class="px-4 py-2 rounded-lg text-sm font-medium transition bg-stone-800/80 text-stone-300 hover:bg-stone-700">
+                    3. Concluzie
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Conținut Principal -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+
+        <!-- SECȚIUNEA 1: GALERIA INTERACTIVĂ -->
+        <section id="section-galerie" class="fade-in space-y-6">
+            
+            <!-- Bara de selecție a tablourilor -->
+            <div class="bg-[#1e1b18] border border-stone-800 rounded-2xl p-3 sm:p-4">
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <span class="text-xs uppercase tracking-wider text-stone-400 font-semibold">Selectează lucrarea din expoziție:</span>
+                    <span id="artwork-counter" class="text-xs text-amber-400 font-medium">Lucrarea 1 din 5</span>
+                </div>
+                <div id="artwork-tabs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                    <!-- Butoanele sunt generate dinamic din JS -->
+                </div>
+            </div>
+
+            <!-- Scena Principală a Tabloului Selectat -->
+            <div id="artwork-viewer" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start bg-[#1b1815] border border-stone-800/90 rounded-2xl p-5 sm:p-8 shadow-2xl">
+                
+                <!-- Coloana Stângă: Tabloul cu Hotspots Interactive -->
+                <div class="lg:col-span-7 flex flex-col items-center">
+                    <div class="relative w-full rounded-xl overflow-hidden art-frame bg-stone-900 group">
+                        <img id="art-image" src="" alt="" class="w-full h-auto max-h-[520px] object-contain mx-auto block transition duration-500">
+                        
+                        <!-- Container pentru punctele interactive (Hotspots) -->
+                        <div id="hotspots-layer" class="absolute inset-0"></div>
+                    </div>
+
+                    <!-- Indicație interactivă -->
+                    <div class="mt-4 flex flex-wrap items-center justify-between w-full gap-2 text-xs text-stone-400 bg-stone-900/70 px-4 py-2.5 rounded-xl border border-stone-800">
+                        <span class="flex items-center gap-2">
+                            <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
+                            <span>Apasă pe <strong>punctele luminoase</strong> de pe tablou pentru a inspecta detaliile analizei.</span>
+                        </span>
+                        <span id="art-note" class="text-amber-400/90 italic"></span>
+                    </div>
+
+                    <!-- Caseta de detaliu la click pe Hotspot -->
+                    <div id="hotspot-detail-box" class="w-full mt-3 bg-amber-950/30 border border-amber-700/40 rounded-xl p-4 transition-all">
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-amber-600/20 border border-amber-500/40 flex items-center justify-center text-amber-400 font-bold shrink-0 mt-0.5">
+                                🔍
+                            </div>
+                            <div>
+                                <h4 id="hotspot-title" class="text-sm font-semibold text-amber-300">Detaliu selectat</h4>
+                                <p id="hotspot-text" class="text-sm text-stone-300 mt-1 leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coloana Dreaptă: Fișa de Curatorială și Analiză -->
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="border-b border-stone-800 pb-4">
+                        <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-amber-400 mb-1.5">
+                            <span id="art-year" class="px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30"></span>
+                            <span id="art-style" class="px-2.5 py-0.5 rounded-full bg-stone-800 text-stone-300"></span>
+                        </div>
+                        <h2 id="art-title" class="text-2xl sm:text-3xl font-bold text-stone-100"></h2>
+                        <p id="art-artist" class="text-base text-stone-400 mt-1 font-medium"></p>
+                    </div>
+
+                    <!-- Personaje -->
+                    <div class="bg-stone-900/60 rounded-xl p-4 border border-stone-800/80">
+                        <h3 class="text-xs uppercase tracking-wider text-amber-500 font-sans font-bold mb-1.5">Personajele reprezentate</h3>
+                        <p id="art-characters" class="text-sm text-stone-200 leading-relaxed"></p>
+                    </div>
+
+                    <!-- Analiza vizuală -->
+                    <div class="bg-stone-900/60 rounded-xl p-4 border border-stone-800/80">
+                        <h3 class="text-xs uppercase tracking-wider text-amber-500 font-sans font-bold mb-1.5">Analiză (postură, vestimentație, compoziție)</h3>
+                        <p id="art-analysis" class="text-sm text-stone-200 leading-relaxed"></p>
+                    </div>
+
+                    <!-- Valori transmise -->
+                    <div>
+                        <h3 class="text-xs uppercase tracking-wider text-stone-400 font-sans font-bold mb-2">Valori umane și sociale transmise</h3>
+                        <div id="art-values" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+
+                    <!-- Argumentare tip artistic -->
+                    <div class="bg-gradient-to-br from-amber-950/40 to-stone-900 rounded-xl p-4 border border-amber-700/30">
+                        <h3 class="text-xs uppercase tracking-wider text-amber-400 font-sans font-bold mb-1.5">De ce aparține tipului „Omul de rând”?</h3>
+                        <p id="art-argument" class="text-sm text-stone-200 leading-relaxed"></p>
+                    </div>
+
+                    <!-- Butoane Înapoi / Înainte -->
+                    <div class="flex items-center justify-between pt-2">
+                        <button onclick="prevArtwork()" class="px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-sm font-medium transition flex items-center gap-2">
+                            <span>←</span> Lucrarea anterioară
+                        </button>
+                        <button onclick="nextArtwork()" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium transition flex items-center gap-2 shadow-lg">
+                            Următoarea lucrare <span>→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECȚIUNEA 2: PARTICULARITĂȚI COMUNE & VALORI -->
+        <section id="section-sinteza" class="hidden fade-in space-y-8">
+            <div class="bg-[#1b1815] border border-stone-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+                <span class="text-xs uppercase tracking-widest text-amber-500 font-semibold">Sinteză comparativă</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-stone-100 mt-1">Particularitățile comune ale tipului „Omul de rând”</h2>
+                <p class="text-stone-400 text-sm sm:text-base mt-2 max-w-3xl">
+                    Analizând cele cinci opere reprezentative, putem observa trăsăturile recurente prin care artiștii definesc această tipologie umană:
+                </p>
+
+                <!-- Grilă de carduri pentru tabelul de particularități -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+                    <div class="bg-stone-900/80 border border-stone-800 rounded-xl p-5 hover:border-amber-600/50 transition">
+                        <div class="text-amber-500 text-xs font-bold uppercase tracking-wider mb-1">01. Personajele</div>
+                        <p class="text-stone-200 text-sm leading-relaxed">Țărani, muncitori, familii sărace, oameni obișnuiți.</p>
+                    </div>
+                    <div class="bg-stone-900/80 border border-stone-800 rounded-xl p-5 hover:border-amber-600/50 transition">
+                        <div class="text-amber-500 text-xs font-bold uppercase tracking-wider mb-1">02. Postura</div>
+                        <p class="text-stone-200 text-sm leading-relaxed">Aplecați, obosiți, surprinși în timpul muncii sau al activităților zilnice.</p>
+                    </div>
+                    <div class="bg-stone-900/80 border border-stone-800 rounded-xl p-5 hover:border-amber-600/50 transition">
+                        <div class="text-amber-500 text-xs font-bold uppercase tracking-wider mb-1">03. Expresia feței</div>
+                        <p class="text-stone-200 text-sm leading-relaxed">Serioasă, obosită, uneori tristă sau meditativă.</p>
+                    </div>
+                    <div class="bg-stone-900/80 border border-stone-800 rounded-xl p-5 hover:border-amber-600/50 transition">
+                        <div class="text-amber-500 text-xs font-bold uppercase tracking-wider mb-1">04. Vestimentația</div>
+                        <p class="text-stone-200 text-sm leading-relaxed">Simplă, modestă, fără elemente luxoase.</p>
+                    </div>
+                    <div class="bg-stone-900/80 border border-stone-800 rounded-xl p-5 hover:border-amber-600/50 transition">
+                        <div class="text-amber-500 text-xs font-bold uppercase tracking-wider mb-1">05. Gesturile</div>
+                        <p class="text-stone-200 text-sm leading-relaxed">Naturale, firești, legate de muncă și viața cotidiană.</p>
+                    </div>
+                    <div class="bg-stone-900/80 border border-stone-800 rounded-xl p-5 hover:border-amber-600/50 transition">
+                        <div class="text-amber-500 text-xs font-bold uppercase tracking-wider mb-1">06. Compoziția</div>
+                        <p class="text-stone-200 text-sm leading-relaxed">Scene din viața reală, gospodării, câmpuri, ateliere sau spații publice.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Valori umane și sociale -->
+            <div class="bg-[#1b1815] border border-stone-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+                <span class="text-xs uppercase tracking-widest text-amber-500 font-semibold">Mesaj artistic</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-stone-100 mt-1">Ce valori umane și sociale transmite acest tip artistic?</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                    <div class="flex items-start gap-3.5 bg-stone-900/60 p-4 rounded-xl border border-stone-800/80">
+                        <span class="w-8 h-8 rounded-full bg-amber-600/20 text-amber-400 flex items-center justify-center font-bold shrink-0">1</span>
+                        <div>
+                            <h3 class="font-sans font-semibold text-stone-100 text-base">Demnitatea umană</h3>
+                            <p class="text-sm text-stone-400 mt-0.5">Fiecare om merită respect, indiferent de statutul social.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3.5 bg-stone-900/60 p-4 rounded-xl border border-stone-800/80">
+                        <span class="w-8 h-8 rounded-full bg-amber-600/20 text-amber-400 flex items-center justify-center font-bold shrink-0">2</span>
+                        <div>
+                            <h3 class="font-sans font-semibold text-stone-100 text-base">Munca</h3>
+                            <p class="text-sm text-stone-400 mt-0.5">Efortul oamenilor simpli este important pentru societate.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3.5 bg-stone-900/60 p-4 rounded-xl border border-stone-800/80">
+                        <span class="w-8 h-8 rounded-full bg-amber-600/20 text-amber-400 flex items-center justify-center font-bold shrink-0">3</span>
+                        <div>
+                            <h3 class="font-sans font-semibold text-stone-100 text-base">Familia</h3>
+                            <p class="text-sm text-stone-400 mt-0.5">Relațiile dintre membrii familiei și grija reciprocă.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3.5 bg-stone-900/60 p-4 rounded-xl border border-stone-800/80">
+                        <span class="w-8 h-8 rounded-full bg-amber-600/20 text-amber-400 flex items-center justify-center font-bold shrink-0">4</span>
+                        <div>
+                            <h3 class="font-sans font-semibold text-stone-100 text-base">Solidaritatea</h3>
+                            <p class="text-sm text-stone-400 mt-0.5">Oamenii se sprijină în situațiile dificile.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3.5 bg-stone-900/60 p-4 rounded-xl border border-stone-800/80">
+                        <span class="w-8 h-8 rounded-full bg-amber-600/20 text-amber-400 flex items-center justify-center font-bold shrink-0">5</span>
+                        <div>
+                            <h3 class="font-sans font-semibold text-stone-100 text-base">Sinceritatea și autenticitatea</h3>
+                            <p class="text-sm text-stone-400 mt-0.5">Viața este prezentată așa cum este, fără idealizare.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3.5 bg-stone-900/60 p-4 rounded-xl border border-stone-800/80">
+                        <span class="w-8 h-8 rounded-full bg-amber-600/20 text-amber-400 flex items-center justify-center font-bold shrink-0">6</span>
+                        <div>
+                            <h3 class="font-sans font-semibold text-stone-100 text-base">Empatia socială</h3>
+                            <p class="text-sm text-stone-400 mt-0.5">Artistul atrage atenția asupra dificultăților oamenilor săraci.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECȚIUNEA 3: CONCLUZIE -->
+        <section id="section-concluzie" class="hidden fade-in">
+            <div class="bg-gradient-to-b from-[#1f1b17] to-[#161310] border border-stone-800 rounded-2xl p-6 sm:p-10 shadow-2xl max-w-4xl mx-auto">
+                <span class="text-xs uppercase tracking-widest text-amber-500 font-semibold">Finalul expoziției</span>
+                <h2 class="text-2xl sm:text-4xl font-bold text-stone-100 mt-2">Concluzie</h2>
+                
+                <p class="text-stone-300 text-base sm:text-lg leading-relaxed mt-6">
+                    Artistul privește omul de rând ca pe o parte importantă a societății, demnă de atenție și respect. Prin aceste opere, observăm că frumusețea artistică nu se găsește doar în reprezentarea regilor, eroilor sau personajelor importante, ci și în viața simplă a oamenilor obișnuiți. Munca, familia, oboseala, credința și preocupările zilnice devin subiecte importante pentru artă.
+                </p>
+
+                <!-- Citatul cheie evidențiat -->
+                <blockquote class="my-8 p-6 sm:p-8 rounded-2xl bg-amber-950/30 border-l-4 border-amber-500 relative">
+                    <span class="text-xs uppercase tracking-wider text-amber-400 font-bold block mb-2">Ideea esențială de reținut:</span>
+                    <p class="font-serif-art italic text-xl sm:text-2xl text-amber-100 leading-snug">
+                        „Omul de rând nu este un om lipsit de importanță, ci un om a cărui viață obișnuită poate deveni o operă de artă.”
+                    </p>
+                </blockquote>
+
+                <div class="flex justify-center pt-2">
+                    <button onclick="switchSection('galerie')" class="px-6 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-medium text-sm transition shadow-lg">
+                        ← Înapoi la galeria de lucrări
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Subsol -->
+    <footer class="border-t border-stone-800/80 py-5 text-center text-xs text-stone-500">
+        Mini-expoziție virtuală interactivă • Tema: „Cum privește artistul omul? – Omul de rând”
+    </footer>
+
+    <!-- Script pentru datele operelor și interactivitate -->
+    <script>
+        // Baza de date cu cele 5 opere selectate și punctele interactive (hotspots)
+        const artworks = [
+            {
+                id: 1,
+                shortTitle: "1. Culegătoarele de spice",
+                title: "Culegătoarele de spice (The Gleaners)",
+                artist: "Jean-François Millet",
+                year: "1857",
+                style: "Realism",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Jean-Fran%C3%A7ois_Millet_-_Gleaners_-_Google_Art_Project_2.jpg/1280px-Jean-Fran%C3%A7ois_Millet_-_Gleaners_-_Google_Art_Project_2.jpg",
+                fallbackText: "Culegătoarele de spice - J.F. Millet (1857)",
+                note: "",
+                characters: "Trei femei țărănci care adună spicele de grâu rămase după recoltă.",
+                analysis: "Femeile sunt reprezentate aplecate spre pământ, într-o poziție care sugerează efortul fizic și munca repetitivă. Poartă haine simple, specifice clasei țărănești. Chipurile lor nu sunt evidențiate, deoarece artistul pune accentul pe activitatea și condiția lor socială. Compoziția le plasează în prim-plan, iar în fundal se observă o recoltă bogată și alți muncitori.",
+                values: ["Hărnicia", "Perseverența", "Modestia", "Demnitatea muncii", "Inegalitatea socială"],
+                argument: "Pentru că prezintă femei obișnuite, din mediul rural, care muncesc pentru a supraviețui. Artistul le oferă importanță și demnitate prin simpla lor reprezentare.",
+                hotspots: [
+                    {
+                        x: 42, y: 55,
+                        title: "Postura aplecată și vestimentația",
+                        text: "Femeile sunt reprezentate aplecate spre pământ, sugerând efortul fizic și munca repetitivă. Poartă haine simple, specifice clasei țărănești, iar chipurile lor nu sunt evidențiate."
+                    },
+                    {
+                        x: 78, y: 32,
+                        title: "Contrastul din fundal",
+                        text: "În fundal se observă o recoltă bogată și alți muncitori, contrastând cu prim-planul și subliniind tema inegalității sociale."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                shortTitle: "2. Angelus",
+                title: "Angelus (The Angelus)",
+                artist: "Jean-François Millet",
+                year: "1857–1859",
+                style: "Realism",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Jean-Fran%C3%A7ois_Millet_-_The_Angelus_-_Google_Art_Project.jpg/1280px-Jean-Fran%C3%A7ois_Millet_-_The_Angelus_-_Google_Art_Project.jpg",
+                fallbackText: "Angelus - J.F. Millet (1857-1859)",
+                note: "",
+                characters: "Un bărbat și o femeie, țărani, care își întrerup munca pentru rugăciune.",
+                analysis: "Personajele stau cu capetele plecate și mâinile împreunate, într-o atitudine de reculegere. Sunt îmbrăcate modest, în haine de lucru. În jurul lor se observă uneltele agricole și coșul folosit la muncă. Compoziția este simplă, personajele fiind plasate în mijlocul unui câmp vast.",
+                values: ["Credința", "Respectul", "Liniștea sufletească", "Modestia", "Legătura omului cu natura"],
+                argument: "Deoarece surprinde un moment obișnuit din viața unor țărani. Artistul nu prezintă o scenă spectaculoasă, ci un moment simplu, dar profund, din existența oamenilor muncitori.",
+                hotspots: [
+                    {
+                        x: 62, y: 42,
+                        title: "Atitudinea de reculegere",
+                        text: "Personajele stau cu capetele plecate și mâinile împreunate, oprindu-se din lucru pentru rugăciunea de seară."
+                    },
+                    {
+                        x: 48, y: 76,
+                        title: "Uneltele agricole și coșul",
+                        text: "În jurul lor se observă furca înfiptă în pământ, coșul și roaba, ancore ale muncii zilnice pe câmpul vast."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                shortTitle: "3. Mâncătorii de cartofi",
+                title: "Mâncătorii de cartofi (The Potato Eaters)",
+                artist: "Vincent van Gogh",
+                year: "1885",
+                style: "Postimpresionism / Realism social",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Van-willem-vincent-gogh-die-kartoffelesser-03850.jpg/1280px-Van-willem-vincent-gogh-die-kartoffelesser-03850.jpg",
+                fallbackText: "Mâncătorii de cartofi - Vincent van Gogh (1885)",
+                note: "",
+                characters: "Cinci țărani adunați în jurul mesei pentru a mânca.",
+                analysis: "Personajele au chipuri obosite, mâini aspre și trăsături accentuate, care sugerează o viață grea și multă muncă fizică. Sunt îmbrăcate în haine simple. Gesturile lor sunt naturale, iar compoziția îi unește în jurul mesei. Lumina slabă a lămpii creează o atmosferă intimă și evidențiază sărăcia familiei.",
+                values: ["Familia", "Solidaritatea", "Munca cinstită", "Simplitatea", "Respectul pentru oamenii muncitori"],
+                argument: "Pentru că prezintă viața reală a unei familii de țărani săraci, fără idealizare. Van Gogh dorește să arate că oamenii care muncesc cu propriile mâini merită respect.",
+                hotspots: [
+                    {
+                        x: 49, y: 24,
+                        title: "Lumina lămpii cu petrol",
+                        text: "Lumina slabă a lămpii creează o atmosferă intimă, unește familia în jurul mesei și evidențiază modestia încăperii."
+                    },
+                    {
+                        x: 34, y: 63,
+                        title: "Mâinile aspre și gesturile firești",
+                        text: "Personajele au chipuri obosite și mâini aspre, semn că au săpat pământul cu propriile mâini pentru hrana de pe masă."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                shortTitle: "4. Vagonul de clasa a III-a",
+                title: "Vagonul de clasa a III-a (The Third-Class Carriage)",
+                artist: "Honoré Daumier",
+                year: "aprox. 1862–1864",
+                style: "Realism",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Honor%C3%A9_Daumier_-_The_Third-Class_Carriage_-_Google_Art_Project.jpg/1280px-Honor%C3%A9_Daumier_-_The_Third-Class_Carriage_-_Google_Art_Project.jpg",
+                fallbackText: "Vagonul de clasa a III-a - Honoré Daumier",
+                note: "",
+                characters: "Călători obișnuiți, printre care o mamă cu copilul, o femeie în vârstă și un băiat.",
+                analysis: "Personajele sunt înghesuite într-un vagon de tren, iar expresiile lor transmit oboseală, liniște și preocupare. Vestimentația este modestă și uzată. Mama își ține copilul, femeia în vârstă stă așezată, iar băiatul pare adormit. Compoziția pune accentul pe apropierea dintre oameni și pe condițiile modeste de călătorie.",
+                values: ["Grija maternă", "Solidaritatea", "Demnitatea umană", "Empatia", "Respectul față de oamenii simpli"],
+                argument: "Deoarece artistul surprinde oameni din clasele sociale modeste în timpul unei activități cotidiene. El arată că și viața oamenilor obișnuiți merită atenție și respect.",
+                hotspots: [
+                    {
+                        x: 45, y: 52,
+                        title: "Femeia în vârstă",
+                        text: "Stă așezată în centru cu mâinile pe coș; expresia sa transmite liniște, demnitate și o viață plină de greutăți."
+                    },
+                    {
+                        x: 26, y: 60,
+                        title: "Mama cu copilul",
+                        text: "Își ține copilul cu tandrețe în spațiul înghesuit al vagonului, simbolizând grija maternă și solidaritatea."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                shortTitle: "5. Spărgătorii de pietre",
+                title: "Spărgătorii de pietre (The Stone Breakers)",
+                artist: "Gustave Courbet",
+                year: "1849",
+                style: "Realism",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Gustave_Courbet_-_The_Stonebreakers_-_WGA05457.jpg/1280px-Gustave_Courbet_-_The_Stonebreakers_-_WGA05457.jpg",
+                fallbackText: "Spărgătorii de pietre - Gustave Courbet (1849)",
+                note: "Notă: Tabloul original a fost distrus în Al Doilea Război Mondial, fiind cunoscut prin reproduceri.",
+                characters: "Doi muncitori care sparg și transportă pietre pentru construirea unui drum.",
+                analysis: "Personajele sunt reprezentate în timpul unei munci fizice grele. Unul dintre muncitori este aplecat, lovind pietrele, iar celălalt transportă materialele. Hainele lor sunt rupte și uzate, iar fețele nu sunt clar vizibile. Compoziția pune accentul pe efortul fizic și pe monotonia muncii.",
+                values: ["Efortul", "Rezistența", "Perseverența", "Demnitatea muncii", "Critica inegalității sociale"],
+                argument: "Pentru că prezintă muncitori simpli, aflați într-o situație socială modestă. Courbet nu idealizează personajele, ci arată realitatea dură a vieții lor.",
+                hotspots: [
+                    {
+                        x: 64, y: 50,
+                        title: "Muncitorul vârstnic",
+                        text: "Aplecat în genunchi, lovind pietrele cu ciocanul; hainele sale sunt rupte și uzate, iar chipul rămâne ferit de privitor."
+                    },
+                    {
+                        x: 28, y: 48,
+                        title: "Tânărul muncitor",
+                        text: "Transportă un coș greu cu pietre; contrastul dintre tânăr și bătrân sugerează o viață întreagă dedicată muncii grele."
+                    }
+                ]
+            }
+        ];
+
+        let currentIndex = 0;
+
+        // Inițializarea interfeței la încărcarea paginii
+        function initGallery() {
+            renderTabs();
+            loadArtwork(0);
+        }
+
+        // Randarea butoanelor pentru cele 5 opere
+        function renderTabs() {
+            const tabsContainer = document.getElementById('artwork-tabs');
+            tabsContainer.innerHTML = artworks.map((art, idx) => `
+                <button 
+                    onclick="loadArtwork(${idx})" 
+                    id="tab-btn-${idx}"
+                    class="text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-all flex items-center justify-between gap-2 ${
+                        idx === currentIndex 
+                        ? 'bg-amber-600/20 border-amber-500 text-amber-200 shadow-inner' 
+                        : 'bg-stone-900/70 border-stone-800 text-stone-400 hover:bg-stone-800 hover:text-stone-200'
+                    }">
+                    <span class="truncate">${art.shortTitle}</span>
+                    <span class="text-[10px] opacity-70 shrink-0">${art.year.replace('aprox. ', '')}</span>
+                </button>
+            `).join('');
+        }
+
+        // Încărcarea unei opere în panoul principal
+        function loadArtwork(index) {
+            currentIndex = index;
+            const art = artworks[index];
+
+            // Actualizare contor și tab-uri
+            document.getElementById('artwork-counter').textContent = `Lucrarea ${index + 1} din ${artworks.length}`;
+            renderTabs();
+
+            // Actualizare imagine cu fallback sigur dacă lipsește conexiunea la internet
+            const imgEl = document.getElementById('art-image');
+            imgEl.onerror = function() {
+                this.onerror = null;
+                this.src = `https://placehold.co/900x600/26211d/d97706?text=${encodeURIComponent(art.fallbackText)}`;
+            };
+            imgEl.src = art.image;
+            imgEl.alt = art.title;
+
+            // Popularea textelor de analiză
+            document.getElementById('art-year').textContent = art.year;
+            document.getElementById('art-style').textContent = art.style;
+            document.getElementById('art-title').textContent = art.title;
+            document.getElementById('art-artist').textContent = `Artist: ${art.artist}`;
+            document.getElementById('art-characters').textContent = art.characters;
+            document.getElementById('art-analysis').textContent = art.analysis;
+            document.getElementById('art-argument').textContent = art.argument;
+            document.getElementById('art-note').textContent = art.note;
+
+            // Etichetele de valori
+            const valuesContainer = document.getElementById('art-values');
+            valuesContainer.innerHTML = art.values.map(val => `
+                <span class="px-3 py-1 rounded-full text-xs font-medium bg-stone-800 text-amber-200/90 border border-stone-700">
+                    ${val}
+                </span>
+            `).join('');
+
+            // Randarea punctelor interactive (Hotspots)
+            const hotspotsLayer = document.getElementById('hotspots-layer');
+            hotspotsLayer.innerHTML = art.hotspots.map((spot, sIdx) => `
+                <button
+                    onclick="selectHotspot(${index}, ${sIdx})"
+                    style="left: ${spot.x}%; top: ${spot.y}%;"
+                    aria-label="${spot.title}"
+                    class="hotspot-pulse absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-amber-500 text-stone-950 font-bold text-xs flex items-center justify-center shadow-lg hover:scale-110 transition cursor-pointer border-2 border-white z-10">
+                    ${sIdx + 1}
+                </button>
+            `).join('');
+
+            // Selectează implicit primul hotspot pentru a ghida utilizatorul
+            if (art.hotspots.length > 0) {
+                selectHotspot(index, 0);
+            }
+        }
+
+        // Afișarea detaliului la click pe un hotspot
+        function selectHotspot(artIdx, spotIdx) {
+            const spot = artworks[artIdx].hotspots[spotIdx];
+            document.getElementById('hotspot-title').textContent = `Punctul ${spotIdx + 1}: ${spot.title}`;
+            document.getElementById('hotspot-text').textContent = spot.text;
+        }
+
+        // Navigare Înapoi / Înainte
+        function prevArtwork() {
+            const newIndex = (currentIndex - 1 + artworks.length) % artworks.length;
+            loadArtwork(newIndex);
+        }
+
+        function nextArtwork() {
+            const newIndex = (currentIndex + 1) % artworks.length;
+            loadArtwork(newIndex);
+        }
+
+        // Schimbarea între cele 3 secțiuni ale expoziției
+        function switchSection(sectionName) {
+            const sections = ['galerie', 'sinteza', 'concluzie'];
+            sections.forEach(sec => {
+                const el = document.getElementById(`section-${sec}`);
+                const btn = document.getElementById(`nav-${sec}`);
+                if (sec === sectionName) {
+                    el.classList.remove('hidden');
+                    btn.classList.remove('bg-stone-800/80', 'text-stone-300');
+                    btn.classList.add('bg-amber-600', 'text-white', 'shadow-md');
+                } else {
+                    el.classList.add('hidden');
+                    btn.classList.add('bg-stone-800/80', 'text-stone-300');
+                    btn.classList.remove('bg-amber-600', 'text-white', 'shadow-md');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.onload = initGallery;
+    </script>
+</body>
+</html>
